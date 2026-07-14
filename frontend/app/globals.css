@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+/* ----------------------------------------------------------------
+ * Tailwind v4 theme extension — adds the typography + display
+ * utilities used by the dashboard design system. These flow into
+ * Tailwind's `--text-*` and `--font-*` variables.
+ * ---------------------------------------------------------------- */
+@theme {
+  --text-display: 2.25rem;
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.04em;
+  --text-display--font-weight: 900;
+
+  --text-section: 1.5rem;
+  --text-section--line-height: 1.15;
+  --text-section--letter-spacing: -0.02em;
+  --text-section--font-weight: 800;
+
+  --text-eyebrow: 0.6875rem;
+  --text-eyebrow--line-height: 1;
+  --text-eyebrow--letter-spacing: 0.12em;
+  --text-eyebrow--font-weight: 700;
+}
+
+/* ----------------------------------------------------------------
+ * Base layer — minimal, opinionated resets on top of Tailwind
+ * preflight. Keeps the dashboard consistent regardless of where
+ * components are mounted.
+ * ---------------------------------------------------------------- */
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    font-feature-settings: "ss01", "cv11";
+  }
+
+  /* Subtle, Linear-style focus ring on every focusable element.
+     The dashboard's only chromatic signal is severity, so the
+     focus ring is desaturated zinc — never blue. */
+  *:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px rgb(39 39 42 / 0.20);
+    border-radius: 6px;
+  }
+}
+
+/* ----------------------------------------------------------------
+ * Honor the user's motion preference. Disables the entrance
+ * animations + the skeleton shimmer.
+ * ---------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
