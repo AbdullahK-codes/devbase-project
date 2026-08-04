@@ -15,6 +15,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - **2FA detection**: Better Auth 1.6.14 does NOT return a `TWO_FACTOR_REQUIRED` error code. The real signal is `data.twoFactorRedirect` on the sign-in response (guarded with `"twoFactorRedirect" in data` for TS). The OLD code checked the error code — that was a latent bug, now fixed.
 
 ### Bugs Fixed
+- **Org page showed old name after profile edit**: settings saves via Better Auth's `POST /auth/update-user`, which only updates the Better Auth `user` record — but `/organization/team` reads the Mongoose `users` record, so the org page kept the stale name. Fixed backend-side in `backend/src/auth/index.js` with a `databaseHooks.user.update.after` hook that syncs `name` to the Mongoose user by `betterAuthId`. Backfilled existing stale rows with `backend/src/scripts/sync-user-names.js` (one-off, needs a live DB connection).
 - **"Load failed" when disabling 2FA** — root cause was the auth rate limiter (429). `UserContext.tsx` polls `/auth/me` every 30s = 30 req/15min, which alone exceeded the old auth budget of 20.
   - `backend/src/app.js`: global `/api` limiter 100 → 200 per 15min; `/api/auth` limiter 20 → 100 per 15min. (Restarting the backend only clears the in-memory counters — the raised limits are the real fix.)
   - `UserContext.tsx`: `/auth/me` poll interval 30s → 60s.
@@ -28,6 +29,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 ### Docs Cleanup
 - Deleted `backend/BACKEND_SETUP.md`, `frontend/frontend_workflow.md`, `frontend/README.md` (all stale JWT-era specs). `BACKEND_ARCHITECTURE.md` and `frontend/project_description.md` also removed.
 - Updated root `README.md` + `CONTRIBUTING.md` to reflect new rate limits (200/100 per 15min), `twoFactorRedirect` signal, and current file tree.
+- Added a **Screenshots** gallery to root `README.md` (images live in `assets/screenshots/`, referenced via relative links).
 
 ### Current State
 - Build passes (`npm run build` succeeds)

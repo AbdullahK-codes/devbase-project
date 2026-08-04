@@ -2,6 +2,7 @@
   <h1>DevBase</h1>
   <p><strong>Knowledge base and incident tracking for fast-moving software teams.</strong></p>
   <p>
+    <a href="#screenshots">Screenshots</a> •
     <a href="#features">Features</a> •
     <a href="#architecture">Architecture</a> •
     <a href="#getting-started">Getting Started</a> •
@@ -12,6 +13,45 @@
 </div>
 
 DevBase is a multi-tenant team collaboration platform built for small-to-medium engineering teams. It provides a centralized knowledge base for documentation, incident tracking with full audit trails, real-time team chat, role-based access control, and in-app notifications — all behind session-based authentication with optional TOTP two-factor auth.
+
+---
+
+## Screenshots
+
+<div align="center">
+  <img src="assets/screenshots/dashboard.png" alt="Dashboard" width="780"/>
+  <p><em>Dashboard — open incidents, team stats, and recent activity at a glance.</em></p>
+</div>
+
+<div align="center">
+  <img src="assets/screenshots/login.png" alt="Login" width="780"/>
+  <p><em>Sign in with email and password — with optional TOTP two-factor auth and backup codes.</em></p>
+</div>
+
+<div align="center">
+  <img src="assets/screenshots/incidents.png" alt="Incidents" width="780"/>
+  <p><em>Track production incidents by severity and status, and follow them to resolution.</em></p>
+</div>
+
+<div align="center">
+  <img src="assets/screenshots/articles.png" alt="Knowledge base" width="780"/>
+  <p><em>Write and organize internal documentation in Markdown.</em></p>
+</div>
+
+<div align="center">
+  <img src="assets/screenshots/team.png" alt="Team" width="780"/>
+  <p><em>Invite teammates and manage roles and access.</em></p>
+</div>
+
+<div align="center">
+  <img src="assets/screenshots/settings.png" alt="Settings" width="780"/>
+  <p><em>Manage your account, security (including two-factor auth), and workspace.</em></p>
+</div>
+
+<div align="center">
+  <img src="assets/screenshots/activitylog.png" alt="Activity log" width="780"/>
+  <p><em>An immutable audit trail of every team action.</em></p>
+</div>
 
 ---
 
@@ -58,6 +98,9 @@ DevBase is a multi-tenant team collaboration platform built for small-to-medium 
 devbase/
 ├── .gitignore
 ├── README.md
+│
+├── assets/
+│   └── screenshots/                # README screenshots (dashboard, login, etc.)
 │
 ├── backend/
 │   ├── .env                          # Local environment variables (gitignored)

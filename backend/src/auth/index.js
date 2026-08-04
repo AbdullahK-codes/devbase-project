@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const User = require("../models/User");
 const {
   sendVerificationEmail,
   sendPasswordResetEmail,
@@ -23,6 +24,25 @@ async function initAuth() {
     database: mongodbAdapter(db),
     baseURL,
     trustedOrigins: [frontendURL],
+    databaseHooks: {
+      user: {
+        update: {
+          // Keep the Mongoose `users` record's display name in sync with
+          // Better Auth. `/auth/me` reads the Better Auth user while
+          // `/organization/team` reads the Mongoose user; without this sync,
+          // a name change in settings leaves the org page showing the old name.
+          after: async (user) => {
+            const betterAuthId = user?.id ?? (user?._id ? String(user._id) : null);
+            if (!betterAuthId) return;
+            if (typeof user?.name !== "string" || !user.name.trim()) return;
+            await User.findOneAndUpdate(
+              { betterAuthId },
+              { $set: { name: user.name } },
+            );
+          },
+        },
+      },
+    },
     user: {
       changeEmail: {
         enabled: true,
