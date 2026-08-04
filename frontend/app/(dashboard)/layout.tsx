@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import Sidebar from "@/components/layout/Sidebar";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -21,6 +22,15 @@ export default function DashboardLayout({
 
 function DashboardShell({ children }: { children: React.ReactNode }) {
   const { user, isLoading, error, errorStatus } = useUser();
+  const pathname = usePathname();
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  // Keep pages scrolled to top when navigating via sidebar links. The content
+  // scrolls in an inner div (not the window), so Next's scroll restoration
+  // doesn't apply; otherwise switching pages keeps the old scroll offset.
+  useEffect(() => {
+    scrollRef.current?.scrollTo(0, 0);
+  }, [pathname]);
 
   // Auth gate: only redirect to /login on 401 (session expired).
   useEffect(() => {
@@ -82,7 +92,7 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
       <Sidebar />
       <div className="flex-1 flex flex-col w-full min-w-0">
         <Navbar />
-        <div className="flex-1 overflow-x-hidden overflow-y-auto flex flex-col">
+        <div ref={scrollRef} className="flex-1 overflow-x-hidden overflow-y-auto flex flex-col">
           <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
           <Footer />
         </div>

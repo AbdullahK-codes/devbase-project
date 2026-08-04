@@ -82,7 +82,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
           });
         })
         .catch(() => {});
-    }, 30_000);
+    }, 60_000);
 
     return () => {
       window.removeEventListener("profileUpdated", onProfileUpdated);

@@ -24,17 +24,18 @@ app.use(helmet());
 // Global rate limiting
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 100,
+  max: 200,
   standardHeaders: true,
   legacyHeaders: false,
   message: { message: "Too many requests, please try again later." },
 });
 app.use("/api", limiter);
 
-// Stricter rate limit for auth endpoints
+// Stricter rate limit for auth endpoints. Budgeted to absorb the dashboard's
+// /auth/me polling (UserContext polls every 60s) plus bursty auth operations.
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 20,
+  max: 100,
   standardHeaders: true,
   legacyHeaders: false,
   message: { message: "Too many auth attempts, please try again later." },

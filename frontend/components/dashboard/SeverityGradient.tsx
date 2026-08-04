@@ -15,17 +15,10 @@ export function SeverityGradient({ criticalCount, totalCount }: SeverityGradient
         role="img"
         aria-label={`${criticalCount} of ${totalCount} open incidents are critical`}
       >
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(to right, #10b981 0%, #f59e0b 50%, #f97316 75%, #dc2626 100%)",
-          }}
-        />
         {hasData ? (
           <div
-            className="absolute top-1/2 h-3 w-3 -translate-y-1/2 -translate-x-1/2 rounded-full bg-white ring-2 ring-zinc-900 shadow-card transition-all duration-700 ease-out"
-            style={{ left: `${ratio * 100}%` }}
+            className="absolute inset-y-0 left-0 rounded-full bg-zinc-900 transition-all duration-700 ease-out"
+            style={{ width: `${ratio * 100}%` }}
             aria-hidden="true"
           />
         ) : null}

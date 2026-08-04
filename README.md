@@ -57,7 +57,6 @@ DevBase is a multi-tenant team collaboration platform built for small-to-medium 
 ```
 devbase/
 ├── .gitignore
-├── BACKEND_ARCHITECTURE.md
 ├── README.md
 │
 ├── backend/
@@ -171,6 +170,7 @@ devbase/
         │   ├── PulseTiles.tsx
         │   ├── RecentIncidents.tsx
         │   ├── SeverityGradient.tsx
+        │   ├── TwoFactorSetupModal.tsx
         │   └── UserContext.tsx        # Session provider + auth gate
         ├── layout/
         │   ├── Footer.tsx
@@ -186,7 +186,8 @@ devbase/
             ├── EmptyState.tsx
             ├── FilterChip.tsx
             ├── PageHeader.tsx
-            └── Skeleton.tsx
+            ├── Skeleton.tsx
+            └── StatCard.tsx
 ```
 
 ### Database Relationships
@@ -278,7 +279,7 @@ sequenceDiagram
         BA-->>F: Set session cookie
         F->>U: Redirect to /dashboard
     else Valid credentials + 2FA required
-        BA-->>F: TWO_FACTOR_REQUIRED
+        BA-->>F: twoFactorRedirect flag
         F->>U: Show TOTP input
         U->>F: Enter 6-digit code
         F->>BA: POST /api/auth/two-factor/verify-totp
@@ -365,7 +366,7 @@ sequenceDiagram
     participant DB as MongoDB
 
     F->>RL: Request with cookie
-    RL->>RL: Check rate (100/15min global, 20/15min auth)
+    RL->>RL: Check rate (200/15min global, 100/15min auth)
     RL->>H: Headers (CSP, HSTS, etc.)
     H->>A: Cookie + path
     A->>BA: getSession(headers)
@@ -652,7 +653,7 @@ Required environment variables:
 - **Authentication**: Better Auth session tokens stored in HTTP-only, `secure`, `sameSite` cookies.
 - **Two-Factor Auth**: TOTP via authenticator app (Google Authenticator).
 - **Security Headers**: Helmet.js provides CSP, HSTS, X-Frame-Options, and more.
-- **Rate Limiting**: 100 requests/15min globally, 20 requests/15min on auth endpoints.
+- **Rate Limiting**: 200 requests/15min globally, 100 requests/15min on auth endpoints.
 - **Input Validation**: Body size limited to 1MB.
 - **Invitation Tokens**: Raw 32-byte tokens, SHA-256 hashed in DB, expire after 7 days.
 - **Multi-Tenancy**: Every query filtered by `organizationId`.

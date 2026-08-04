@@ -369,7 +369,7 @@ Required environment variables:
 - **Server logs**: All errors are printed to stdout via `console.error`. Run with `npm run dev` (nodemon auto-restarts on file changes).
 - **Auth issues**: Check the Better Auth session cookie in browser DevTools → Application → Cookies.
 - **MongoDB queries**: Add `.explain()` to debug indexes, or set Mongoose debug mode by adding `mongoose.set("debug", true)` in `database.js`.
-- **Rate limiting**: Check if you're hitting the 100 req/15min limit. The `RateLimit-*` headers are included in responses.
+- **Rate limiting**: Check if you're hitting the 200 req/15min limit. The `RateLimit-*` headers are included in responses.
 
 ### Frontend
 

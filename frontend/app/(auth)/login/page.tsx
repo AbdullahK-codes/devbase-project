@@ -18,6 +18,7 @@ function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [showTOTP, setShowTOTP] = useState(false);
   const [totpCode, setTotpCode] = useState("");
+  const [useBackupCode, setUseBackupCode] = useState(false);
   const [showVerifyPrompt, setShowVerifyPrompt] = useState(false);
   const [resending, setResending] = useState(false);
 
@@ -33,6 +34,11 @@ function LoginForm() {
         password,
         callbackURL: redirectTo,
       });
+
+      if (data && "twoFactorRedirect" in data && data.twoFactorRedirect) {
+        setShowTOTP(true);
+        return;
+      }
 
       if (authError) {
         if (authError.code === "TWO_FACTOR_REQUIRED") {
@@ -97,9 +103,13 @@ function LoginForm() {
     setError("");
 
     try {
-      const { error: twoFactorError } = await authClient.twoFactor.verifyTotp({
-        code: totpCode,
-      });
+      const { error: twoFactorError } = useBackupCode
+        ? await authClient.twoFactor.verifyBackupCode({
+            code: totpCode.trim(),
+          })
+        : await authClient.twoFactor.verifyTotp({
+            code: totpCode.trim(),
+          });
 
       if (twoFactorError) {
         throw new Error(twoFactorError.message || "Invalid code");
@@ -137,25 +147,59 @@ function LoginForm() {
 
           <form className="space-y-5" onSubmit={handleTOTP}>
             <div>
-              <label className="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-2">Authentication Code</label>
+              <label className="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-2">
+                {useBackupCode ? "Backup Code" : "Authentication Code"}
+              </label>
               <input
                 type="text"
-                inputMode="numeric"
+                inputMode={useBackupCode ? "text" : "numeric"}
                 autoFocus
                 required
                 value={totpCode}
-                onChange={(e) => { setTotpCode(e.target.value); setError(""); }}
-                className="block w-full px-4 py-3.5 bg-gray-50/50 border border-gray-200 text-gray-900 rounded-xl focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 focus:bg-white transition-all outline-none sm:text-sm font-extrabold text-center text-2xl tracking-[0.5em] placeholder:text-gray-300"
-                placeholder="000000"
-                maxLength={6}
+                onChange={(e) => {
+                  setTotpCode(
+                    useBackupCode ? e.target.value.toUpperCase() : e.target.value,
+                  );
+                  setError("");
+                }}
+                className={[
+                  "block w-full px-4 py-3.5 bg-gray-50/50 border border-gray-200 text-gray-900 rounded-xl focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 focus:bg-white transition-all outline-none sm:text-sm font-extrabold text-center text-2xl placeholder:text-gray-300",
+                  useBackupCode ? "tracking-widest" : "tracking-[0.5em]",
+                ].join(" ")}
+                placeholder={useBackupCode ? "XXXXX-XXXXX" : "000000"}
+                maxLength={useBackupCode ? 11 : 6}
               />
+              {useBackupCode ? (
+                <p className="mt-2 text-xs text-gray-500 font-medium">
+                  Lost your authenticator app? Use a one-time backup code. Each
+                  code can only be used once.
+                </p>
+              ) : null}
             </div>
             <button
               type="submit"
-              disabled={isLoading || totpCode.length !== 6}
+              disabled={
+                isLoading ||
+                (useBackupCode
+                  ? totpCode.trim().length < 6
+                  : totpCode.length !== 6)
+              }
               className="w-full flex justify-center py-4 px-4 text-sm font-bold rounded-xl text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:ring-blue-600/20 disabled:opacity-50 transition-all shadow-md active:scale-[0.98]"
             >
               {isLoading ? "Verifying..." : "Verify"}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setUseBackupCode((prev) => !prev);
+                setTotpCode("");
+                setError("");
+              }}
+              className="w-full text-center text-sm font-bold text-gray-400 hover:text-gray-900 transition-colors"
+            >
+              {useBackupCode
+                ? "Use an authenticator code"
+                : "Use a backup code instead"}
             </button>
           </form>
         </div>

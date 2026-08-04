@@ -10,8 +10,9 @@ import { Badge } from "@/components/ui/Badge";
 import { Avatar } from "@/components/ui/Avatar";
 import { Skeleton, SkeletonText } from "@/components/ui/Skeleton";
 import { useUser } from "@/components/dashboard/UserContext";
+import { TwoFactorSetupModal } from "@/components/dashboard/TwoFactorSetupModal";
 
-type TabId = "profile" | "password" | "workspace" | "danger";
+type TabId = "profile" | "password" | "security" | "workspace" | "danger";
 
 type Notice = { type: "success" | "error"; text: string } | null;
 
@@ -66,6 +67,23 @@ const workspaceIcon = (
   </svg>
 );
 
+const shieldIcon = (
+  <svg
+    className="w-4 h-4"
+    fill="none"
+    viewBox="0 0 24 24"
+    stroke="currentColor"
+    strokeWidth={2}
+    aria-hidden="true"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"
+    />
+  </svg>
+);
+
 const dangerIcon = (
   <svg
     className="w-4 h-4"
@@ -112,6 +130,7 @@ const xIcon = (
 const TABS: { id: TabId; label: string; danger?: boolean }[] = [
   { id: "profile", label: "Profile" },
   { id: "password", label: "Password" },
+  { id: "security", label: "Security" },
   { id: "workspace", label: "Workspace" },
   { id: "danger", label: "Danger Zone", danger: true },
 ];
@@ -177,6 +196,9 @@ export default function SettingsPage() {
   const [isSavingOrgName, setIsSavingOrgName] = useState(false);
   const [orgNotice, setOrgNotice] = useState<Notice>(null);
   const [isLeavingOrg, setIsLeavingOrg] = useState(false);
+  const [twoFactorModal, setTwoFactorModal] = useState<
+    "enable" | "disable" | null
+  >(null);
 
   useEffect(() => {
     if (!currentUser) return;
@@ -496,6 +518,64 @@ export default function SettingsPage() {
       </section>
 
       <section
+        id="section-security"
+        aria-labelledby="heading-security"
+        className="scroll-mt-32"
+      >
+        <Card padded={false}>
+          <div className="px-6 pt-6 pb-5 border-b border-zinc-100">
+            <CardHeader
+              eyebrow="Security"
+              title="Two-Factor Authentication"
+              description="Require a code from an authenticator app when signing in."
+              actions={shieldIcon}
+              className="border-b-0 pb-0 mb-0"
+            />
+          </div>
+          <div className="px-6 py-5">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div className="min-w-0">
+                <p className="font-semibold text-zinc-900">
+                  Authenticator app (TOTP)
+                </p>
+                <p className="text-sm text-zinc-500 mt-0.5 leading-relaxed">
+                  {currentUser?.twoFactorEnabled
+                    ? "Enabled. Sign-in will require a six-digit code from your authenticator app in addition to your password."
+                    : "Off. Sign-in currently only requires your password."}
+                </p>
+              </div>
+              <div className="flex items-center gap-3 shrink-0">
+                <StatusBadge
+                  on={Boolean(currentUser?.twoFactorEnabled)}
+                  onLabel="Enabled"
+                  offLabel="Off"
+                />
+                {currentUser?.twoFactorEnabled ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="md"
+                    onClick={() => setTwoFactorModal("disable")}
+                  >
+                    Disable
+                  </Button>
+                ) : (
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="md"
+                    onClick={() => setTwoFactorModal("enable")}
+                  >
+                    Enable
+                  </Button>
+                )}
+              </div>
+            </div>
+          </div>
+        </Card>
+      </section>
+
+      <section
         id="section-workspace"
         aria-labelledby="heading-workspace"
         className="scroll-mt-32"
@@ -538,13 +618,6 @@ export default function SettingsPage() {
                     on={Boolean(currentUser.emailVerified)}
                     onLabel="Verified"
                     offLabel="Unverified"
-                  />
-                </Row>
-                <Row label="Two-factor auth">
-                  <StatusBadge
-                    on={Boolean(currentUser.twoFactorEnabled)}
-                    onLabel="Enabled"
-                    offLabel="Off"
                   />
                 </Row>
               </dl>
@@ -723,6 +796,17 @@ export default function SettingsPage() {
           </div>
         </div>
       </section>
+
+      {twoFactorModal ? (
+        <TwoFactorSetupModal
+          mode={twoFactorModal}
+          onClose={() => setTwoFactorModal(null)}
+          onComplete={async () => {
+            await refresh();
+            setTwoFactorModal(null);
+          }}
+        />
+      ) : null}
     </div>
   );
 }

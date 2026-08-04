@@ -121,7 +121,7 @@ export function PulseTiles({
         label="Team Members"
         value={activeUsers}
         icon={teamIcon}
-        hint="Active this organization"
+        hint="Active in this organization"
       />
       <StatCard
         label="Knowledge Base"
