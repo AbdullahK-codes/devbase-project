@@ -2,7 +2,6 @@
   <h1>DevBase</h1>
   <p><strong>Knowledge base and incident tracking for fast-moving software teams.</strong></p>
   <p>
-    <a href="#screenshots">Screenshots</a> •
     <a href="#features">Features</a> •
     <a href="#architecture">Architecture</a> •
     <a href="#getting-started">Getting Started</a> •
@@ -60,8 +59,7 @@ devbase/
 ├── .gitignore
 ├── README.md
 │
-├── assets/
-│   └── screenshots/                # README screenshots (dashboard, login, etc.)
+│   
 │
 ├── backend/
 │   ├── .env                          # Local environment variables (gitignored)
